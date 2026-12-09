@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="hi">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https:; font-src data:; media-src data: blob:; connect-src data: blob: https:; worker-src blob:; frame-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>FF Panel</title>
+<style>
+:root{
+  --bg:#08080a;--bg2:#101016;--card:#13131b;--line:#24242e;
+  --tx:#eef0f4;--mut:#8b8b98;--acc:#ff3b30;--acc2:#ff9500;--ok:#25c26e;--warn:#ffb020;
+  --r:15px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg)}
+body{color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;left:0;right:0;top:-120px;height:420px;
+  background:radial-gradient(560px 260px at 50% 0,rgba(255,59,48,.28),rgba(255,149,0,.08) 45%,transparent 72%);
+  pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 15px 34px}
+.hd{display:flex;align-items:center;gap:11px;margin:4px 0 16px}
+.mark{width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;font-weight:900;font-size:19px;
+  letter-spacing:-.5px;color:#fff;background:linear-gradient(140deg,var(--acc),var(--acc2));
+  box-shadow:0 8px 22px -8px rgba(255,59,48,.75);user-select:none}
+.brand{font-weight:800;font-size:17px;letter-spacing:.5px;line-height:1.1}
+.brand small{display:block;font-weight:600;font-size:10.5px;letter-spacing:1.6px;color:var(--mut);margin-top:3px}
+.vtag{margin-left:auto;font:600 10.5px/1 ui-monospace,monospace;color:var(--mut);border:1px solid var(--line);
+  border-radius:7px;padding:5px 7px;background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin:0 0 13px}
+.card.tight{padding:13px}
+h2{font-size:13px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mut);margin:0 0 11px;font-weight:700}
+p{margin:0 0 10px}
+label.f{display:block;font-size:12px;color:var(--mut);margin:0 0 6px;font-weight:600;letter-spacing:.3px}
+input,select,textarea{width:100%;background:#0d0d13;border:1px solid var(--line);color:var(--tx);
+  border-radius:11px;padding:12px;font:15px/1.4 inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#4a4a5c;box-shadow:0 0 0 3px rgba(255,59,48,.12)}
+textarea{font-family:ui-monospace,"Roboto Mono",monospace;font-size:12.5px;line-height:1.6;resize:vertical}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;
+  padding:14px;font:700 15px/1 inherit;color:#fff;background:#1c1c26;border:1px solid var(--line);cursor:pointer;
+  transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;box-shadow:0 10px 24px -12px rgba(255,59,48,.9)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:10px 12px;font-size:13px;width:auto;border-radius:10px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+.note{font-size:12.5px;color:var(--mut);line-height:1.55}
+.note b{color:#c9c9d4;font-weight:600}
+.err{background:rgba(255,59,48,.1);border:1px solid rgba(255,59,48,.35);color:#ffb3ae;border-radius:11px;
+  padding:11px 12px;font-size:13px;margin:0 0 11px}
+.ok{background:rgba(37,194,110,.1);border:1px solid rgba(37,194,110,.35);color:#9ce8bd;border-radius:11px;
+  padding:11px 12px;font-size:13px;margin:0 0 11px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 10.5px/1 inherit;letter-spacing:1.1px;
+  padding:6px 9px;border-radius:7px;background:#1d1d27;color:#b9b9c6;border:1px solid var(--line)}
+.chip.ok{background:rgba(37,194,110,.12);border-color:rgba(37,194,110,.4);color:#7ee3a6}
+.chip.warn{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.4);color:#ffcf7a}
+.chip.bad{background:rgba(255,59,48,.12);border-color:rgba(255,59,48,.4);color:#ff9b94}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:13.5px;border-bottom:1px dashed #20202a}
+.stat:last-child{border-bottom:0}
+.stat span:first-child{color:var(--mut)}
+.stat span:last-child{font-weight:600;text-align:right}
+.mono{font-family:ui-monospace,monospace}
+.feat{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #1c1c25}
+.feat:last-child{border-bottom:0}
+.feat .nm{flex:1;font-size:14.5px;font-weight:600;letter-spacing:.2px}
+.feat .nm i{display:block;font-style:normal;font-size:11px;color:var(--mut);font-weight:500;margin-top:2px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 auto}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sw em{position:absolute;inset:0;border-radius:99px;background:#26262f;transition:.18s;pointer-events:none}
+.sw em::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#8e8e9c;top:3px;left:3px;transition:.18s}
+.sw input:checked+em{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.sw input:checked+em::after{left:23px;background:#fff}
+.qrbox{background:#fff;border-radius:12px;padding:9px;display:grid;place-items:center;margin:2px 0 11px}
+.qrbox svg{display:block;width:100%;height:auto;max-width:190px}
+.gap{height:6px}
+.foot{text-align:center;font-size:11px;color:#5d5d6a;margin-top:18px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:40;
+  background:#22222c;border:1px solid #34343f;color:var(--tx);padding:11px 15px;border-radius:11px;
+  font-size:13px;font-weight:600;transition:.22s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tabs{display:flex;gap:7px;margin:0 0 13px}
+.tabs button{flex:1;padding:10px;font:700 12.5px/1 inherit;border-radius:10px;background:#15151d;
+  border:1px solid var(--line);color:var(--mut);cursor:pointer}
+.tabs button.on{background:#22161a;border-color:rgba(255,59,48,.45);color:#ffb9b4}
+.lease{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #1c1c25;font-size:12.5px}
+.lease:last-child{border-bottom:0}
+.lease b{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.4px;word-break:break-all;flex:1;font-weight:600}
+.hint{font-size:11.5px;color:var(--warn);margin-top:7px}
+
+.mapbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.mapbtn{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);font:600 11px/1 ui-monospace,monospace;letter-spacing:.5px}
+.mapbtn.on{border-color:var(--acc);color:#fff;background:#2a1215}
+.cvwrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0a0c12;touch-action:none}
+#mapcv{display:block;width:100%;height:330px}
+.cvtag{position:absolute;left:8px;top:8px;font:600 10px/1 ui-monospace,monospace;color:#9aa;background:#0009;padding:4px 6px;border-radius:6px}
+.slots{display:flex;gap:6px;margin:9px 0}
+.slot{flex:1;padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);font:700 11px/1 ui-monospace,monospace}
+.slot.on{outline:2px solid #ffffff55}
+.outs{display:flex;flex-direction:column;gap:6px}
+.out{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);font:600 11.5px/1.3 ui-monospace,monospace}
+.out b{min-width:24px}
+.out .d{color:#8ee0b0;margin-left:auto}
+.out .e{color:var(--mut)}
+.pips{display:flex;gap:5px;flex-wrap:wrap}
+.pip{font:700 10px/1 ui-monospace,monospace;padding:6px 7px;border-radius:7px;border:1px solid var(--line);background:var(--bg2);color:#bbb}
+.pip.good{border-color:#1e6b45;color:#6ee7a8}
+.pip.mid{border-color:#6b5a1e;color:#ffd76e}
+.pip.bad{border-color:#6b2626;color:#ff8a8a}
+.pip.best{outline:2px solid #ffffff55}
+input[type=range]{accent-color:var(--acc)}
+#uq{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:9px;background:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ==========================================================
+   FF PANEL  —  offline licence panel
+   Key = FF1.<b64url payload>.<b64url hmac-sha256>
+   ========================================================== */
+var VER = '1.0.0';
+var BUILD = '2026-12-09';
+var SECRET = new TextEncoder().encode('FFP-2026-9f3c7a1d4b-KX82mQ');
+var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+var DKEY = 'ffpanel.db.v3';
+
+var DEF = {
+  owner: 'Ashish',
+  vpa: 'ashish@upi',
+  payee: 'Ashish Kumar',
+  pin: '741852',
+  prices: { '1d': 20, '7d': 99, '30d': 299 },
+  days: { '1d': 1, '7d': 7, '30d': 30 },
+  planName: { '1d': '1 DIN', '7d': '7 DIN', '30d': '30 DIN' }
+};
+var FEATURES = [
+  ['AIMBOT', 'aim lock + smooth'],
+  ['AIM PREDICTION', 'spray / focus mode'],
+  ['ESP BOX', 'enemy box overlay'],
+  ['ESP LINE', 'line se enemy tak'],
+  ['ESP NAME', 'naam upar dikhega'],
+  ['ESP HEALTH', 'HP bar overlay'],
+  ['ESP DISTANCE', 'doori (m) me'],
+  ['LOCATION HACK', 'map + coordinate callout'],
+  ['SPEED HACK', 'chalne ki raftaar'],
+  ['NO RECOIL', 'recoil almost zero'],
+  ['ANTENNA BOOST', 'network boost']
+];
+
+/* ---------- storage ---------- */
+var MEM = {};
+var DB;
+
+function loadDB () {
+  var raw = null;
+  try { raw = localStorage.getItem(DKEY); } catch (e) {}
+  var base = JSON.parse(JSON.stringify(DEF));
+  base.leases = {}; base.device = null; base.on = null; base.session = null; base.pending = []; base.loc = null;
+  base.views = 0;
+  if (raw) {
+    try {
+      var o = JSON.parse(raw);
+      base.owner = o.owner || base.owner;
+      base.vpa = o.vpa || base.vpa;
+      base.payee = o.payee || base.payee;
+      base.pin = o.pin || base.pin;
+      if (o.prices) base.prices = o.prices;
+      if (o.days) base.days = o.days;
+      base.leases = o.leases || {};
+      base.device = o.device || null;
+      base.on = o.on || null;
+      base.session = o.session || null;
+      base.pending = o.pending || [];
+      base.views = o.views || 0;
+    } catch (e) {}
+  }
+  DB = base;
+  if (!DB.device) DB.device = fingerprint();
+  if (!DB.on) { DB.on = {}; FEATURES.forEach(function (f) { DB.on[f[0]] = 0; }); }
+  FEATURES.forEach(function (f) { if (!(f[0] in DB.on)) DB.on[f[0]] = 0; });
+  save();
+}
+function save () { try { localStorage.setItem(DKEY, JSON.stringify(DB)); } catch (e) { MEM[DKEY] = JSON.stringify(DB); } }
+
+function fingerprint () {
+  var seed = '';
+  try { seed = localStorage.getItem('ffpanel.seed'); } catch (e) {}
+  if (!seed) {
+    seed = Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+    try { localStorage.setItem('ffpanel.seed', seed); } catch (e) { MEM.seed = seed; }
+  }
+  var base = [navigator.userAgent, screen.width + 'x' + screen.height, navigator.language || '', (navigator.hardwareConcurrency || 0)].join('|');
+  return hex(sha256(new TextEncoder().encode(base + '|' + seed))).slice(0, 12).toUpperCase();
+}
+
+/* ---------- sha256 + hmac ---------- */
+function rotr (x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+var K256 = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+
+function sha256 (msg) {
+  var h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var len = msg.length;
+  var bitLen = len * 8;
+  var total = ((len + 9 + 63) >> 6) << 6;
+  var buf = new Uint8Array(total);
+  buf.set(msg);
+  buf[len] = 0x80;
+  var dv = new DataView(buf.buffer);
+  dv.setUint32(total - 4, bitLen >>> 0);
+  dv.setUint32(total - 8, Math.floor(bitLen / 4294967296));
+  var w = new Uint32Array(64);
+  var a,b,c,d,e,f,g,hh,i,t,S0,S1,ch,maj,t1,t2;
+  for (i = 0; i < total; i += 64) {
+    for (t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (t = 16; t < 64; t++) {
+      S0 = rotr(w[t-15],7) ^ rotr(w[t-15],18) ^ (w[t-15] >>> 3);
+      S1 = rotr(w[t-2],17) ^ rotr(w[t-2],19) ^ (w[t-2] >>> 10);
+      w[t] = (w[t-16] + S0 + w[t-7] + S1) >>> 0;
+    }
+    a=h[0];b=h[1];c=h[2];d=h[3];e=h[4];f=h[5];g=h[6];hh=h[7];
+    for (t = 0; t < 64; t++) {
+      S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+      ch = (e & f) ^ (~e & g);
+      t1 = (hh + S1 + ch + K256[t] + w[t]) >>> 0;
+      S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+      maj = (a & b) ^ (a & c) ^ (b & c);
+      t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0]=(h[0]+a)>>>0; h[1]=(h[1]+b)>>>0; h[2]=(h[2]+c)>>>0; h[3]=(h[3]+d)>>>0;
+    h[4]=(h[4]+e)>>>0; h[5]=(h[5]+f)>>>0; h[6]=(h[6]+g)>>>0; h[7]=(h[7]+hh)>>>0;
+  }
+  var out = new Uint8Array(32);
+  var ov = new DataView(out.buffer);
+  for (i = 0; i < 8; i++) ov.setUint32(i * 4, h[i]);
+  return out;
+}
+function hex (bytes) {
+  var s = '';
+  for (var i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+  return s;
+}
+function hmac (msgBytes) {
+  var pad = new Uint8Array(64);
+  pad.fill(0);
+  var ip = new Uint8Array(64), op = new Uint8Array(64);
+  for (var i = 0; i < 64; i++) {
+    var k = SECRET[i] || 0;
+    ip[i] = k ^ 0x36;
+    op[i] = k ^ 0x5c;
+  }
+  var inner = new Uint8Array(64 + msgBytes.length);
+  inner.set(ip); inner.set(msgBytes, 64);
+  var ih = sha256(inner);
+  var outer = new Uint8Array(96);
+  outer.set(op); outer.set(ih, 64);
+  return sha256(outer);
+}
+function b64u (bytes) {
+  var s = '';
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u (str) {
+  var s = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  var raw = atob(s);
+  var out = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function unsafeEq (a, b) {
+  if (a.length !== b.length) return false;
+  var d = 0;
+  for (var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+/* ---------- key ---------- */
+function signKey (p) {
+  var body = new TextEncoder().encode(JSON.stringify(p));
+  return 'FF1.' + b64u(body) + '.' + b64u(hmac(body));
+}
+function readKey (str) {
+  var parts = String(str || '').trim().replace(/\s+/g, '').split('.');
+  if (parts.length !== 3 || parts[0] !== 'FF1') return { ok: false, why: 'Key ka format galat hai (FF1.xxxx.yyyy hona chahiye).' };
+  var body, p;
+  try { body = unb64u(parts[1]); } catch (e) { return { ok: false, why: 'Key ka payload padha nahi gaya.' }; }
+  try { p = JSON.parse(new TextDecoder().decode(body)); } catch (e) { return { ok: false, why: 'Key ka data kharab hai.' }; }
+  var want = b64u(hmac(body));
+  if (!unsafeEq(want, parts[2])) return { ok: false, why: 'Signature match nahi hui — key edit hui hai ya doosre panel ki hai.' };
+  if (!p.k || !p.e) return { ok: false, why: 'Key adhuri hai.' };
+  return { ok: true, p: p, key: 'FF1.' + parts[1] + '.' + want };
+}
+function newId () {
+  var s = '';
+  for (var i = 0; i < 4; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+  return s;
+}
+function daysLeft (p) { return Math.max(0, Math.ceil((p.e - Date.now()) / 86400000)); }
+function fmtDate (ms) {
+  var d = new Date(ms);
+  function p2 (n) { return (n < 10 ? '0' : '') + n; }
+  return p2(d.getDate()) + '-' + p2(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+
+/* ---------- ui helpers ---------- */
+function esc (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+var toastT;
+function toast (m) {
+  var t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { t.classList.remove('on'); }, 1900);
+}
+function copyText (txt) {
+  function done () { toast('Copy ho gaya'); }
+  function fallback () {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta); done();
+      return true;
+    } catch (e) { return false; }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function () {
+      if (!fallback()) { try { window.AppBridge && AppBridge.copy(txt); toast('Copy ho gaya'); } catch (e) { toast('Copy fail'); } }
+    });
+  } else if (!fallback()) {
+    try { window.AppBridge && AppBridge.copy(txt); toast('Copy ho gaya'); } catch (e) { toast('Copy fail'); }
+  }
+}
+function download (name, text) {
+  try { if (window.AppBridge && AppBridge.saveFile) { AppBridge.saveFile(name, text); toast('Save: ' + name); return; } } catch (e) {}
+  try {
+    var a = document.createElement('a');
+    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+    a.download = name; a.click(); toast('Download: ' + name);
+  } catch (e) { copyText(text); }
+}
+
+/* ---------- state ---------- */
+var ST = { screen: 'login', msg: '', good: '', tab: 'keys', tick: null, show: null };
+var SESSION = null;
+
+function boot () {
+  loadDB();
+  if (DB.session) {
+    var r = readKey(DB.session.key);
+    if (r.ok && r.p.v === DB.device && r.p.e > Date.now()) {
+      SESSION = r; ST.screen = 'panel';
+    } else if (r.ok && r.p.e <= Date.now()) {
+      SESSION = r; ST.screen = 'login'; ST.msg = 'Tumhari key expire ho chuki hai. Renew karke naya code daalo.';
+    } else {
+      DB.session = null; save();
+    }
+  }
+  DB.views = (DB.views || 0) + 1; save();
+  render();
+  if (ST.tick) clearInterval(ST.tick);
+  ST.tick = setInterval(function () {
+    var el = document.getElementById('cd');
+    if (el && SESSION) {
+      el.textContent = SESSION.p.e - Date.now() <= 0 ? 'EXPIRE' : leftText(SESSION.p);
+      if (SESSION.p.e - Date.now() <= 0) logout('Key expire ho gayi.');
+    }
+  }, 1000);
+}
+
+function leftText (p) {
+  var ms = Math.max(0, p.e - Date.now());
+  var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000),
+      m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
+  return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + m + 'm ' + (d ? '' : s + 's');
+}
+
+/* ---------- screens ---------- */
+function header () {
+  return '<div class="hd"><div class="mark" id="mark">FF</div>' +
+    '<div class="brand">' + esc(DB.owner).toUpperCase() + ' PANEL<small>PREMIUM LICENSE</small></div>' +
+    '<div class="vtag">v' + VER + '</div></div>';
+}
+
+function rLogin () {
+  var h = header();
+  h += '<div class="card">' +
+    '<h2>License key</h2>' +
+    (ST.msg ? '<div class="err">' + esc(ST.msg) + '</div>' : '') +
+    (ST.good ? '<div class="ok">' + esc(ST.good) + '</div>' : '') +
+    '<label class="f" for="kin">Apni key daalo (FF1.xxxxx.yyyyy)</label>' +
+    '<textarea id="kin" rows="3" placeholder="FF1.eyJrIjoi...  .abc123" spellcheck="false"></textarea>' +
+    '<div class="gap"></div>' +
+    '<button class="btn primary" id="go">ACTIVATE KARO</button>' +
+    '<div class="gap"></div>' +
+    '<div class="note">Device code: <b class="mono">' + esc(DB.device) + '</b><br>' +
+    'Key pehli baar chalane par is device se bandh jaati hai. Max 3 device badal sakte ho. ' +
+    'Key kisi ko share karoge to wo apne device pe bind kar lega — isliye key private rakho.</div>' +
+    '</div>' +
+    '<div class="card tight"><div class="row">' +
+    '<button class="btn ghost" id="adm">ADMIN</button>' +
+    '<button class="btn ghost" id="hlp">MADAD</button></div></div>' +
+    '<div class="foot">Panel v' + VER + ' · build ' + BUILD + '<br>Owner se key lo, phir yahan activate karo.</div>';
+  return h;
+}
+
+function rPanel () {
+  var p = SESSION.p;
+  var on = 0; FEATURES.forEach(function (f) { if (DB.on[f[0]]) on++; });
+  var h = header();
+  h += '<div class="card tight">' +
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">' +
+    '<span class="chip ok">● ACTIVE</span><span class="chip">' + esc((DEF.planName[p.p] || p.p)) + '</span>' +
+    '<span class="chip mono">#' + esc(p.k) + '</span></div>' +
+    '<div class="stat"><span>Bacha samay</span><span id="cd" class="mono" style="color:#7ee3a6">' + leftText(p) + '</span></div>' +
+    '<div class="stat"><span>Valid till</span><span class="mono">' + fmtDate(p.e) + '</span></div>' +
+    '<div class="stat"><span>Device</span><span class="mono">' + esc(DB.device) + '</span></div>' +
+    '</div>' +
+    '<div class="card"><h2>Features <span style="float:right;color:#c9c9d4">' + on + '/' + FEATURES.length + ' ON</span></h2>' +
+    FEATURES.map(function (f) {
+      return '<div class="feat"><div class="nm">' + esc(f[0]) + '<i>' + esc(f[1]) + '</i></div>' +
+        '<div class="sw"><input type="checkbox" data-f="' + esc(f[0]) + '" id="s_' + esc(f[0]).replace(/\s/g, '') + '"' +
+        (DB.on[f[0]] ? ' checked' : '') + '><em></em></div></div>';
+    }).join('') + '</div>' +
+    '<div class="card"><h2>LOCATION HACK</h2>' +
+    '<div class="hint" style="margin-bottom:9px">Bermuda / Purgatory / Kalahari map, exact X-Y coordinate, team callout aur region ping.</div>' +
+    '<button class="btn primary" id="locBtn">MAP Kholo</button></div>' +
+    '<div class="card"><h2>Config</h2>' +
+    '<textarea id="cfg" rows="13" readonly spellcheck="false">' + esc(configText()) + '</textarea>' +
+    '<div class="gap"></div><div class="row">' +
+    '<button class="btn" id="cp">CONFIG COPY</button>' +
+    '<button class="btn" id="rn">RENEW</button></div>' +
+    '<div class="hint">Config copy karke loader me paste karo (ya screenshot le lo).</div></div>' +
+    '<div class="card tight"><div class="row">' +
+    '<button class="btn ghost" id="adm">ADMIN</button>' +
+    '<button class="btn ghost" id="lo">LOGOUT</button></div></div>' +
+    '<div class="foot">' + esc(DB.owner) + ' · v' + VER + ' (build ' + BUILD + ')<br>' +
+    'Panel licence deta hai; game ke andar ka mod/loader alag hota hai.</div>';
+  return h;
+}
+
+function configText () {
+  var p = SESSION.p, lines = [];
+  lines.push('# ===== ' + DB.owner.toUpperCase() + ' PANEL v' + VER + ' =====');
+  lines.push('# KEY   : ' + p.k + '   (' + (DEF.planName[p.p] || p.p) + ')');
+  lines.push('# EXP   : ' + fmtDate(p.e) + '   (' + daysLeft(p) + ' din bache)');
+  lines.push('# DEV   : ' + DB.device);
+  lines.push('# GEN   : ' + fmtDate(Date.now()));
+  lines.push('');
+  FEATURES.forEach(function (f) { lines.push(f[0].replace(/ /g, '_').toUpperCase() + '=' + (DB.on[f[0]] ? 1 : 0)); });
+  lines.push('');
+  lines.push('# track: ' + FEATURES.filter(function (f) { return DB.on[f[0]]; }).length + '/' + FEATURES.length);
+  return lines.join('\n');
+}
+
+function rRenew () {
+  var p = SESSION.p;
+  var h = header();
+  h += '<div class="card"><h2>Renew — key #' + esc(p.k) + '</h2>' +
+    '<div class="note" style="margin-bottom:11px">Plan chuno, UPI se pay karo, UTR daal ke bhejo. ' +
+    'Payment aane par ' + esc(DB.owner) + ' key me din add kar dega (usi key par, nayi key ki zarurat nahi).</div>';
+  h += '<div class="row" style="margin-bottom:11px">' +
+    ['1d', '7d', '30d'].map(function (id) {
+      return '<button class="btn ghost pl" data-p="' + id + '"' + (ST.show === id ? ' style="border-color:#ff3b30"' : '') + '>' +
+        DEF.planName[id] + '<br><small style="color:#ff9b94">₹' + DB.prices[id] + '</small></button>';
+    }).join('') + '</div>';
+  var sel = ST.show || '7d';
+  var amount = DB.prices[sel];
+  var tn = encodeURIComponent('FFPANEL-' + p.k);
+  var upi = 'upi://pay?pa=' + encodeURIComponent(DB.vpa) + '&pn=' + encodeURIComponent(DB.payee) + '&am=' + amount + '&cu=INR&tn=' + tn;
+  h += '<div class="qrbox"><canvas id="uq" width="220" height="220"></canvas></div>' +
+    '<div class="hint" style="text-align:center;margin-top:6px">Scan karke pay karo, ya niche UPI button dabao.</div>' +
+    '<div class="stat"><span>Pay to</span><span class="mono">' + esc(DB.vpa) + '</span></div>' +
+    '<div class="stat"><span>Naam</span><span>' + esc(DB.payee) + '</span></div>' +
+    '<div class="stat"><span>Amount</span><span style="color:#ffcf7a">₹' + amount + ' (' + DEF.planName[sel] + ')</span></div>' +
+    '<div class="gap"></div>' +
+    '<div class="row"><button class="btn primary" id="pay">UPI APP SE PAY</button>' +
+    '<button class="btn" id="cpv">UPI COPY</button></div>' +
+    '<div class="gap"></div>' +
+    '<label class="f" for="utr">Payment ke baad UTR / Ref no. daalo</label>' +
+    '<input id="utr" placeholder="12 digit UTR" inputmode="numeric">' +
+    '<div class="gap"></div><button class="btn" id="send">UTR BHEJO</button>' +
+    '<div class="note" style="margin-top:9px">UTR bhejne ke baad bhi din apne aap nahi badhte — payment verify hone par ' +
+    esc(DB.owner) + ' admin panel se extend karega. Screenshot bhi rakh lo.</div></div>' +
+    '<div class="card tight"><button class="btn ghost" id="back">← WAPAS</button></div>' +
+    '<div class="foot">v' + VER + ' · ' + esc(DB.owner) + '</div>';
+  return h;
+}
+
+function rAdminLogin () {
+  return header() + '<div class="card"><h2>Admin lock</h2>' +
+    (ST.msg ? '<div class="err">' + esc(ST.msg) + '</div>' : '') +
+    '<label class="f" for="pin">Admin PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="••••••">' +
+    '<div class="gap"></div><button class="btn primary" id="pinGo">KHOLO</button>' +
+    '<div class="note" style="margin-top:9px">Default PIN <b>741852</b> — pehle ise badal lena (Settings tab).</div></div>' +
+    '<div class="card tight"><button class="btn ghost" id="back">← WAPAS</button></div>';
+}
+
+function rAdmin () {
+  var h = header();
+  h += '<div class="tabs"><button data-t="keys" class="' + (ST.tab === 'keys' ? 'on' : '') + '">KEYS</button>' +
+    '<button data-t="set" class="' + (ST.tab === 'set' ? 'on' : '') + '">SETTINGS</button>' +
+    '<button data-t="exp" class="' + (ST.tab === 'exp' ? 'on' : '') + '">EXPORT</button></div>';
+  if (ST.msg) h += (ST.good ? '<div class="ok">' + esc(ST.msg) + '</div>' : '<div class="err">' + esc(ST.msg) + '</div>');
+
+  if (ST.tab === 'keys') {
+    h += '<div class="card"><h2>Nayi key banao</h2>' +
+      '<div class="row" style="margin-bottom:9px">' +
+      '<select id="gp">' + ['1d', '7d', '30d'].map(function (i) { return '<option value="' + i + '">' + DEF.planName[i] + ' · ₹' + DB.prices[i] + '</option>'; }).join('') + '</select>' +
+      '<select id="gq"><option value="1">1 key</option><option value="5">5 key</option><option value="10">10 key</option></select>' +
+      '<button class="btn primary" id="gen" style="flex:0 0 96px">BANAO</button></div>' +
+      '<div class="note">Key bante hi niche list me aayegi. Buyer ko key bhejna, wo apne device pe activate karega.</div></div>';
+    var ids = Object.keys(DB.leases).reverse();
+    h += '<div class="card"><h2>License stock (' + ids.length + ')</h2>' +
+      (ids.length ? ids.map(function (id) {
+        var p = DB.leases[id];
+        var left = Math.ceil((p.e - Date.now()) / 86400000);
+        return '<div style="border-bottom:1px solid #1c1c25;padding:10px 0">' +
+          '<div class="lease" style="border:0;padding:0 0 6px"><b>#' + esc(id) + '</b>' +
+          '<span class="chip">' + esc(DEF.planName[p.p] || p.p) + '</span>' +
+          '<span class="chip ' + (p.e < Date.now() ? 'bad' : left < 3 ? 'warn' : 'ok') + '">' + (p.e < Date.now() ? 'DEAD' : left + 'd') + '</span>' +
+          '<span class="chip ' + (p.v ? 'ok' : '') + '">' + (p.v ? 'BOUND' : 'NEW') + '</span></div>' +
+          '<div class="note mono" style="word-break:break-all;font-size:10.5px">' + esc(signKey(p)) + '</div>' +
+          '<div class="row" style="margin-top:6px">' +
+          '<button class="btn sm" data-cp="' + esc(id) + '">COPY</button>' +
+          '<button class="btn sm" data-add="' + esc(id) + '">+30d</button>' +
+          '<button class="btn sm" data-res="' + esc(id) + '">RESET DEV</button>' +
+          '<button class="btn sm" data-del="' + esc(id) + '">DEL</button></div></div>';
+      }).join('') : '<div class="note">Stock khali hai. Upar se key banao.</div>') + '</div>';
+    if (DB.pending.length) {
+      h += '<div class="card"><h2>UTR requests (' + DB.pending.length + ')</h2>' + DB.pending.map(function (q, i) {
+        return '<div class="lease"><b>#' + esc(q.k) + ' · ' + esc(q.plan) + '</b><span class="note">' + esc(q.utr) + '</span>' +
+          '<button class="btn sm primary" data-ok="' + i + '">PAID</button></div>';
+      }).join('') + '</div>';
+    }
+  } else if (ST.tab === 'set') {
+    h += '<div class="card"><h2>Panel settings</h2>' +
+      '<label class="f">Owner naam</label><input id="sOwner" value="' + esc(DB.owner) + '">' +
+      '<div class="gap"></div><label class="f">UPI VPA</label><input id="sVpa" value="' + esc(DB.vpa) + '" autocapitalize="off">' +
+      '<div class="gap"></div><label class="f">Payee naam</label><input id="sPayee" value="' + esc(DB.payee) + '">' +
+      '<div class="gap"></div><div class="row">' +
+      '<div><label class="f">1 din ₹</label><input id="p1" type="number" value="' + DB.prices['1d'] + '"></div>' +
+      '<div><label class="f">7 din ₹</label><input id="p7" type="number" value="' + DB.prices['7d'] + '"></div>' +
+      '<div><label class="f">30 din ₹</label><input id="p30" type="number" value="' + DB.prices['30d'] + '"></div></div>' +
+      '<div class="gap"></div><label class="f">Admin PIN</label><input id="sPin" value="' + esc(DB.pin) + '">' +
+      '<div class="gap"></div><button class="btn primary" id="sSave">SAVE</button>' +
+      '<div class="note" style="margin-top:9px">Owner naam har card/signal/config me dikhta hai.</div></div>' +
+      '<div class="card"><h2>Feature naam badlo</h2><textarea id="sFeat" rows="7">' + esc(FEATURES.map(function (f) { return f[0]; }).join('\n')) + '</textarea>' +
+      '<div class="gap"></div><button class="btn" id="fSave">FEATURE LIST SAVE</button>' +
+      '<div class="note" style="margin-top:9px">Ek line = ek feature. Max 14. Panel reload ke baad lagu.</div></div>' +
+      '<div class="card tight"><button class="btn ghost" id="resAll">SAB DATA RESET</button></div>' +
+    '<div class="card tight"><button class="btn ghost" id="admBack">\u2190 WAPAS</button></div>';
+  } else {
+    var all = Object.keys(DB.leases).map(function (id) {
+      var p = DB.leases[id];
+      return { k: id, plan: p.p, e: p.e, dev: p.v, used: p.r };
+    });
+    var json = JSON.stringify({ v: VER, at: Date.now(), count: all.length, leases: all }, null, 1);
+    h += '<div class="card"><h2>Export (' + all.length + ')</h2>' +
+      '<textarea id="expBox" rows="14" readonly>' + esc(json) + '</textarea>' +
+      '<div class="gap"></div><div class="row"><button class="btn" id="expCp">COPY</button>' +
+      '<button class="btn" id="expDl">FILE SAVE</button></div>' +
+      '<div class="note" style="margin-top:9px">Key wale data se backup rakho — browser ka data clear karne par stock chala jaayega.</div></div>';
+  }
+  h += '<div class="card tight"><button class="btn ghost" id="back">← WAPAS</button></div>' +
+    '<div class="foot">ADMIN · v' + VER + ' · ' + DB.device + '</div>';
+  return h;
+}
+
+function render () {
+  var html;
+  if (ST.screen === 'panel' && SESSION) html = rPanel();
+  else if (ST.screen === 'renew' && SESSION) html = rRenew();
+  else if (ST.screen === 'loc' && SESSION) html = rLoc();
+  else if (ST.screen === 'adminLogin') html = rAdminLogin();
+  else if (ST.screen === 'admin') html = rAdmin();
+  else html = rLogin();
+  document.getElementById('app').innerHTML = html;
+  wire();
+}
+
+/* ---------- wiring ---------- */
+function on (id, ev, fn) { var e = document.getElementById(id); if (e) e.addEventListener(ev, fn); }
+
+function wire () {
+  on('go', 'click', function () {
+    var k = (document.getElementById('kin').value || '').trim();
+    if (!k) { ST.msg = 'Pehle key daalo.'; render(); return; }
+    activate(k);
+  });
+  on('adm', 'click', function () { ST.msg = ''; ST.good = ''; ST.screen = 'adminLogin'; render(); });
+  on('hlp', 'click', function () {
+    ST.msg = ''; ST.good = '';
+    ST.msg = 'Key owner se lo. Format: FF1.xxxxx.yyyyy — activate karte hi device bind ho jaayega.';
+    render();
+  });
+  on('pinGo', 'click', function () {
+    if ((document.getElementById('pin').value || '') === DB.pin) { ST.msg = ''; ST.screen = 'admin'; ST.tab = 'keys'; render(); }
+    else { ST.msg = 'PIN galat hai.'; render(); }
+  });
+  on('lo', 'click', function () { logout('Logout ho gaya.'); });
+  on('rn', 'click', function () { ST.show = ST.show || '7d'; ST.screen = 'renew'; render(); });
+  on('back', 'click', function () {
+    ST.msg = ''; ST.good = '';
+    ST.screen = SESSION ? (ST.screen === 'renew' ? 'panel' : 'panel') : 'login';
+    render();
+  });
+  on('cp', 'click', function () { copyText(configText()); });
+  on('cpv', 'click', function () { copyText(DB.vpa); });
+  on('pay', 'click', function () {
+    var p = SESSION.p, sel = ST.show || '7d';
+    var upi = 'upi://pay?pa=' + encodeURIComponent(DB.vpa) + '&pn=' + encodeURIComponent(DB.payee) +
+      '&am=' + DB.prices[sel] + '&cu=INR&tn=' + encodeURIComponent('FFPANEL-' + p.k);
+    try { window.AppBridge && AppBridge.openUrl ? AppBridge.openUrl(upi) : (window.location.href = upi); }
+    catch (e) { toast('UPI app nahi mila — UPI ID copy karo.'); }
+  });
+  on('send', 'click', function () {
+    var u = (document.getElementById('utr').value || '').replace(/\s/g, '');
+    if (u.length < 6) { toast('UTR kam se kam 6 digit'); return; }
+    DB.pending.push({ k: SESSION.p.k, plan: ST.show || '7d', utr: u, at: Date.now() });
+    save(); toast('UTR bhej diya'); ST.msg = 'UTR aa gaya, admin verify karega.'; ST.good = 1; render();
+  });
+  document.querySelectorAll('.pl').forEach(function (b) {
+    b.addEventListener('click', function () { ST.show = b.dataset.p; render(); });
+  });
+  document.querySelectorAll('[data-f]').forEach(function (c) {
+    c.addEventListener('change', function () { DB.on[c.dataset.f] = c.checked ? 1 : 0; save(); render(); });
+  });
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { ST.tab = b.dataset.t; ST.msg = ''; ST.good = ''; render(); });
+  });
+
+  /* admin: keys */
+  on('gen', 'click', function () {
+    var plan = document.getElementById('gp').value;
+    var qty = parseInt(document.getElementById('gq').value, 10);
+    var made = [];
+    for (var i = 0; i < qty; i++) {
+      var id = newId();
+      while (DB.leases[id]) id = newId();
+      var p = { k: id, p: plan, d: DEF.days[plan], e: Date.now() + DEF.days[plan] * 86400000, v: null, r: 0, m: 3, o: DB.owner, c: Date.now() };
+      DB.leases[id] = p; made.push(id);
+    }
+    save(); ST.msg = made.length + ' key bani: ' + made.join(', '); ST.good = 1; render();
+  });
+  document.querySelectorAll('[data-cp]').forEach(function (b) {
+    b.addEventListener('click', function () { copyText(signKey(DB.leases[b.dataset.cp])); });
+  });
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = DB.leases[b.dataset.add];
+      p.e = Math.max(Date.now(), p.e) + 30 * 86400000;
+      save(); toast('+30 din'); render();
+    });
+  });
+  document.querySelectorAll('[data-res]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = DB.leases[b.dataset.res];
+      p.v = null; p.r = 0; save(); toast('Device reset'); render();
+    });
+  });
+  document.querySelectorAll('[data-del]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      delete DB.leases[b.dataset.del]; save(); render();
+    });
+  });
+  document.querySelectorAll('[data-ok]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var q = DB.pending[parseInt(b.dataset.ok, 10)];
+      var p = DB.leases[q.k];
+      if (p) { p.e = Math.max(Date.now(), p.e) + (DEF.days[q.plan] || 7) * 86400000; }
+      DB.pending.splice(parseInt(b.dataset.ok, 10), 1);
+      save(); ST.msg = p ? 'Plan add ho gaya.' : 'Key stock me nahi mili.'; ST.good = !!p; render();
+    });
+  });
+
+  /* admin: settings */
+  on('sSave', 'click', function () {
+    DB.owner = document.getElementById('sOwner').value.trim() || 'Ashish';
+    DB.vpa = document.getElementById('sVpa').value.trim() || 'ashish@upi';
+    DB.payee = document.getElementById('sPayee').value.trim() || DB.owner;
+    DB.prices['1d'] = +document.getElementById('p1').value || 20;
+    DB.prices['7d'] = +document.getElementById('p7').value || 99;
+    DB.prices['30d'] = +document.getElementById('p30').value || 299;
+    DB.pin = document.getElementById('sPin').value.trim() || '741852';
+    save(); ST.msg = 'Settings save ho gayi.'; ST.good = 1; render();
+  });
+  on('fSave', 'click', function () {
+    var lines = document.getElementById('sFeat').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 14);
+    if (!lines.length) { toast('Kam se kam 1 feature'); return; }
+    FEATURES = lines.map(function (n) { return [n.toUpperCase(), 'custom']; });
+    FEATURES.forEach(function (f) { if (!(f[0] in DB.on)) DB.on[f[0]] = 0; });
+    save(); ST.msg = 'Feature list save ho gayi.'; ST.good = 1; render();
+  });
+  on('resAll', 'click', function () {
+    DB.leases = {}; DB.pending = []; DB.session = null; save(); ST.msg = 'Stock + session reset.'; ST.good = 1; render();
+  });
+  on('expCp', 'click', function () { copyText(document.getElementById('expBox').value); });
+  on('expDl', 'click', function () { download('ffpanel-export.json', document.getElementById('expBox').value); });
+  /* location */
+  on('locBtn', 'click', function () { ST.screen = 'loc'; render(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-map]'), function (b) {
+    b.addEventListener('click', function () {
+      locInit(); DB.loc.map = b.getAttribute('data-map');
+      if (!DB.loc.marks[DB.loc.map]) DB.loc.marks[DB.loc.map] = {};
+      save(); render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-slot]'), function (b) {
+    b.addEventListener('click', function () { locInit(); DB.loc.slot = b.getAttribute('data-slot'); save(); render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reg]'), function (b) {
+    b.addEventListener('click', function () { DB.loc.region = b.getAttribute('data-reg'); save(); render(); });
+  });
+  on('zin', 'click', function () { DB.loc.zoom = Math.min(6, DB.loc.zoom + 0.6); save(); drawMap(); });
+  on('zout', 'click', function () { DB.loc.zoom = Math.max(1, DB.loc.zoom - 0.6); save(); drawMap(); });
+  on('clr', 'click', function () { DB.loc.marks[DB.loc.map] = {}; save(); render(); });
+  on('cpCall', 'click', function () { copyText(calloutText()); });
+  on('cmBtn', 'click', function () {
+    if (COMPASS_H === null) { attachCompass(); } else { COMPASS_H = null; render(); }
+  });
+  on('hd', 'input', function (e) {
+    DB.loc.heading = +e.target.value;
+    var hv = document.getElementById('hdVal'); if (hv) hv.textContent = Math.round(DB.loc.heading) + '\u00b0 ' + cardOf(DB.loc.heading);
+    drawMap(); save();
+  });
+  on('pngAll', 'click', pingAll);
+  on('admBack', 'click', function () { ST.screen = SESSION ? 'panel' : 'login'; ST.msg = ''; render(); });
+  if (ST.screen === 'loc') mountLoc();
+  if (ST.screen === 'renew') drawQR();
+}
+
+/* ---------- actions ---------- */
+function activate (k) {
+  var r = readKey(k);
+  if (!r.ok) { ST.msg = r.why; ST.good = ''; render(); return; }
+  var p = r.p;
+  var lease = DB.leases[p.k];
+  if (lease) { if (lease.v) p.v = lease.v; if (lease.r) p.r = lease.r; if (lease.m) p.m = lease.m; }
+  if (p.e <= Date.now()) { ST.msg = 'Ye key ' + fmtDate(p.e) + ' ko expire ho chuki hai.'; render(); return; }
+  if (!p.v) {
+    p.v = DB.device; p.r = 0;
+  } else if (p.v !== DB.device) {
+    if ((p.r || 0) >= (p.m || 3)) {
+      ST.msg = 'Device limit khatam (' + (p.m || 3) + '/' + (p.m || 3) + '). Owner se reset karwao.';
+      render(); return;
+    }
+    p.r = (p.r || 0) + 1;
+    p.v = DB.device;
+    ST.good = 'Naya device bind hua — ' + (p.m - p.r) + ' badlav bache.';
+  }
+  var key = signKey(p);
+  SESSION = readKey(key);
+  DB.session = { key: key };
+  DB.leases[p.k] = p;
+  save();
+  ST.screen = 'panel'; ST.msg = ''; ST.show = null;
+  render();
+  toast('Active — ' + daysLeft(p) + ' din');
+}
+function logout (m) {
+  DB.session = null; save(); SESSION = null;
+  ST.screen = 'login'; ST.msg = m || ''; ST.good = ''; render();
+}
+
+if (typeof window !== 'undefined') window.T = { hex: hex, sha256: sha256, hmac: hmac, b64u: b64u, save: save, signKey2: function(p){return signKey(p);}, maps: MAPS, slots: SLOTS, qr: qrMatrix, locInit: locInit, distBrg: distBrg, cardOf: cardOf, upiString: upiString,
+  readKey: readKey, signKey: signKey, st: function () { return ST; }, db: function () { return DB; }, render: render };
+/* ---------- QR encoder: byte mode, EC level M, v1-v5, mask 0 (offline, no CDN) ---------- */
+var QR_BLOCKS = { 1:[1,26,16,10], 2:[1,44,28,16], 3:[1,70,44,26], 4:[2,100,64,18], 5:[2,134,86,24] };
+var QR_ALIGN = { 2:[6,18], 3:[6,22], 4:[6,26], 5:[6,30] };
+var GFEXP = [], GFLOG = [];
+(function () {
+  var x = 1;
+  for (var i = 0; i < 255; i++) { GFEXP[i] = x; GFLOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (i = 255; i < 512; i++) GFEXP[i] = GFEXP[i - 255];
+})();
+function gmul (a, b) { return (a === 0 || b === 0) ? 0 : GFEXP[GFLOG[a] + GFLOG[b]]; }
+function rsDivisor (deg) {
+  var r = new Array(deg); for (var i = 0; i < deg; i++) r[i] = 0;
+  r[deg - 1] = 1; var root = 1;
+  for (i = 0; i < deg; i++) {
+    for (var j = 0; j < deg; j++) { r[j] = gmul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; }
+    root = gmul(root, 2);
+  }
+  return r;
+}
+function rsRemainder (data, div) {
+  var r = new Array(div.length); for (var i = 0; i < r.length; i++) r[i] = 0;
+  for (var k = 0; k < data.length; k++) {
+    var f = data[k] ^ r[0];
+    r.shift(); r.push(0);
+    for (i = 0; i < r.length; i++) r[i] ^= gmul(div[i], f);
+  }
+  return r;
+}
+function qrPickVersion (len) {
+  for (var v = 1; v <= 5; v++) {
+    var d = QR_BLOCKS[v][2];
+    if (Math.ceil((4 + 8 + 8 * len) / 8) <= d) return v;
+  }
+  return 0;
+}
+function qrMatrix (text) {
+  var bytes = []; var s = String(text);
+  for (var i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i) & 0xff);
+  var ver = qrPickVersion(bytes.length);
+  if (!ver) return null;
+  var blocks = QR_BLOCKS[ver][0], total = QR_BLOCKS[ver][1], dataCw = QR_BLOCKS[ver][2], ecCw = QR_BLOCKS[ver][3];
+  var bits = [];
+  function put (val, n) { for (var b = n - 1; b >= 0; b--) bits.push((val >>> b) & 1); }
+  put(4, 4); put(bytes.length, 8);
+  for (i = 0; i < bytes.length; i++) put(bytes[i], 8);
+  var cap = dataCw * 8;
+  for (i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  var dat = [];
+  for (i = 0; i < bits.length; i += 8) {
+    var v = 0; for (var j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+    dat.push(v);
+  }
+  var pad = 0;
+  while (dat.length < dataCw) { dat.push(pad % 2 === 0 ? 0xEC : 0x11); pad++; }
+  var perBlock = dataCw / blocks, div = rsDivisor(ecCw);
+  var dBlocks = [], eBlocks = [];
+  for (i = 0; i < blocks; i++) {
+    var chunk = dat.slice(i * perBlock, (i + 1) * perBlock);
+    dBlocks.push(chunk); eBlocks.push(rsRemainder(chunk, div));
+  }
+  var out = [];
+  for (i = 0; i < perBlock; i++) for (j = 0; j < blocks; j++) out.push(dBlocks[j][i]);
+  for (i = 0; i < ecCw; i++) for (j = 0; j < blocks; j++) out.push(eBlocks[j][i]);
+  var size = 17 + 4 * ver;
+  var m = [], fn = [];
+  for (i = 0; i < size; i++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(0)); }
+  function setF (x, y, v) { m[y][x] = v ? 1 : 0; fn[y][x] = 1; }
+  function finder (cx, cy) {
+    for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+      var xx = cx + dx, yy = cy + dy;
+      if (xx < 0 || yy < 0 || xx >= size || yy >= size) continue;
+      var d = Math.max(Math.abs(dx), Math.abs(dy));
+      setF(xx, yy, d !== 2 && d !== 4 ? 1 : 0);
+    }
+  }
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  for (i = 0; i < size; i++) { if (!fn[6][i]) setF(i, 6, i % 2 === 0); if (!fn[i][6]) setF(6, i, i % 2 === 0); }
+  var al = QR_ALIGN[ver] || [];
+  for (i = 0; i < al.length; i++) for (j = 0; j < al.length; j++) {
+    var ax = al[i], ay = al[j];
+    if ((ax === 6 && ay === 6) || (ax === 6 && ay === size - 7) || (ax === size - 7 && ay === 6)) continue;
+    for (var dy2 = -2; dy2 <= 2; dy2++) for (var dx2 = -2; dx2 <= 2; dx2++) {
+      var dd = Math.max(Math.abs(dx2), Math.abs(dy2));
+      setF(ax + dx2, ay + dy2, dd !== 1 ? 1 : 0);
+    }
+  }
+  setF(8, size - 8, 1);
+  for (i = 0; i <= 8; i++) {
+    if (!fn[8][i]) setF(i, 8, 0);
+    if (!fn[i][8]) setF(8, i, 0);
+  }
+  for (i = 0; i < 8; i++) setF(size - 1 - i, 8, 0);
+  for (i = 0; i < 7; i++) setF(8, size - 7 + i, 0);
+  var data5 = 0 << 3 | 0, rem = data5;
+  for (i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+  var fmt = ((data5 << 10) | rem) ^ 0x5412;
+  function fbit (n) { return (fmt >>> n) & 1; }
+  for (i = 0; i <= 5; i++) setF(8, i, fbit(i));
+  setF(8, 7, fbit(6)); setF(8, 8, fbit(7)); setF(7, 8, fbit(8));
+  for (i = 9; i <= 14; i++) setF(14 - i, 8, fbit(i));
+  for (i = 0; i <= 7; i++) setF(size - 1 - i, 8, fbit(i));
+  for (i = 8; i <= 14; i++) setF(8, size - 15 + i, fbit(i));
+  var bi = 0, up = true;
+  for (var col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    for (var r2 = 0; r2 < size; r2++) {
+      var yy2 = up ? size - 1 - r2 : r2;
+      for (var c2 = 0; c2 < 2; c2++) {
+        var xx2 = col - c2;
+        if (fn[yy2][xx2]) continue;
+        var bit = bi < out.length * 8 ? (out[bi >> 3] >>> (7 - (bi & 7))) & 1 : 0;
+        m[yy2][xx2] = bit ^ ((xx2 + yy2) % 2 === 0 ? 1 : 0); bi++;
+      }
+    }
+    up = !up;
+  }
+  return { size: size, m: m };
+}
+
+/* ================= LOCATION HACK ================= */
+var MAPS = {
+  bermuda: { nm: 'BERMUDA', w: 2400, h: 2400, lm: [['Clock Tower', 1150, 1120], ['Peak', 760, 520], ['Mill', 1450, 700], ['Mars Electric', 980, 1500], ['Cape Town', 560, 1250], ['Riverside', 1700, 1180], ['Katulistiwa', 1320, 1620], ['Shipyard', 1880, 900], ['Refinery', 1060, 1960], ['Hangar', 300, 880], ['D-Zone', 1580, 1980]] },
+  purgatory: { nm: 'PURGATORY', w: 1400, h: 1400, lm: [['Bandra', 420, 380], ['Ferozepur', 980, 330], ['Dhaka', 1120, 760], ['Sett', 300, 900], ['Baro', 860, 1080], ['Fort', 640, 640], ['Docks', 1180, 1180]] },
+  kalahari: { nm: 'KALAHARI', w: 1800, h: 1800, lm: [['Command Post', 900, 300], ['Rig', 1400, 900], ['Camp', 520, 1000], ['Refinery', 1180, 1420], ['Docks', 300, 1500]] }
+};
+var SLOTS = [['me', 'ME', '#38bdf8'], ['p1', 'P1', '#ff5a4d'], ['p2', 'P2', '#ffd60a'], ['p3', 'P3', '#a78bfa'], ['p4', 'P4', '#34d399']];
+var REGIONS = [
+  ['IN', 'INDIA', 'https://www.google.co.in/favicon.ico'],
+  ['SG', 'SINGAPORE', 'https://www.google.com.sg/favicon.ico'],
+  ['ID', 'INDONESIA', 'https://www.google.co.id/favicon.ico'],
+  ['BR', 'BRAZIL', 'https://www.google.com.br/favicon.ico'],
+  ['ME', 'MID-EAST', 'https://www.google.ae/favicon.ico'],
+  ['EU', 'EUROPE', 'https://www.google.de/favicon.ico']
+];
+var PAN = { x: 0, y: 0, drag: false, sx: 0, sy: 0, moved: 0 };
+var COMPASS_ON = false, COMPASS_H = null;
+
+function locInit () {
+  if (!DB.loc || typeof DB.loc !== 'object') DB.loc = {};
+  if (!DB.loc.marks || typeof DB.loc.marks !== 'object') DB.loc.marks = {};
+  if (!MAPS[DB.loc.map]) DB.loc.map = 'bermuda';
+  if (!DB.loc.marks[DB.loc.map]) DB.loc.marks[DB.loc.map] = {};
+  if (!DB.loc.slot) DB.loc.slot = 'me';
+  if (typeof DB.loc.zoom !== 'number' || DB.loc.zoom < 1 || DB.loc.zoom > 6) DB.loc.zoom = 1;
+  if (!DB.loc.region) DB.loc.region = 'IN';
+  if (typeof DB.loc.heading !== 'number') DB.loc.heading = 0;
+  if (!DB.loc.ping) DB.loc.ping = {};
+  DB.loc.compass = !!DB.loc.compass;
+}
+function curMarks () { locInit(); return DB.loc.marks[DB.loc.map]; }
+
+function distBrg (a, b) {
+  var dx = b.x - a.x, dy = b.y - a.y;
+  return { d: Math.sqrt(dx * dx + dy * dy), b: (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360 };
+}
+function cardOf (b) {
+  var c = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  return c[Math.round(b / 22.5) % 16];
+}
+function slotMeta (id) {
+  for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i][0] === id) return SLOTS[i];
+  return SLOTS[0];
+}
+
+function rLoc () {
+  locInit();
+  var m = MAPS[DB.loc.map], M = curMarks();
+  var h = header();
+  h += '<div class="card tight">' +
+    '<div class="row" style="justify-content:space-between;align-items:center">' +
+    '<b style="font:700 12px/1 ui-monospace,monospace;letter-spacing:.6px;color:#cfd2da">LOCATION HACK</b>' +
+    '<span class="chip' + (COMPASS_H === null ? '' : ' ok') + '" id="cmState">' + (COMPASS_H === null ? 'COMPASS OFF' : 'COMPASS ' + Math.round(COMPASS_H) + '°') + '</span></div>' +
+    '<div class="hint" style="margin-top:6px">Map pe tap karo — us slot ka marker baith jaayega. Slot chuno, tap karo, callout copy karke team ko bhejo.</div>' +
+    '</div>' +
+    '<div class="card"><h2>Map</h2><div class="mapbar">' +
+    Object.keys(MAPS).map(function (k) {
+      return '<button class="mapbtn' + (DB.loc.map === k ? ' on' : '') + '" data-map="' + k + '">' + MAPS[k].nm + '</button>';
+    }).join('') + '</div>' +
+    '<div class="cvwrap"><canvas id="mapcv"></canvas>' +
+    '<div class="cvtag" id="cvtag">' + m.nm + ' · ' + m.w + '×' + m.h + '</div></div>' +
+    '<div class="row" style="margin-top:8px">' +
+    '<button class="btn sm" id="zin">ZOOM +</button><button class="btn sm" id="zout">ZOOM −</button>' +
+    '<button class="btn sm" id="clr">CLEAR MAP</button></div>' +
+    '<div class="slots" id="slots">' + SLOTS.map(function (s) {
+      return '<button class="slot' + (DB.loc.slot === s[0] ? ' on' : '') + '" data-slot="' + s[0] + '" style="color:' + s[2] + '">' + s[1] + (M[s[0]] ? ' ●' : '') + '</button>';
+    }).join('') + '</div>' +
+    '<div class="outs" id="locOut"></div>' +
+    '<div class="row" style="margin-top:9px"><button class="btn primary" id="cpCall">CALLOUT COPY</button>' +
+    '<button class="btn" id="cmBtn">' + (COMPASS_H === null ? 'COMPASS ON' : 'COMPASS OFF') + '</button></div>' +
+    '</div>' +
+    '<div class="card"><h2>Heading</h2>' +
+    '<div class="stat"><span>Facing</span><b class="mono" id="hdVal">' + Math.round(DB.loc.heading) + '° ' + cardOf(DB.loc.heading) + '</b></div>' +
+    '<input type="range" id="hd" min="0" max="359" value="' + Math.round(DB.loc.heading) + '" style="width:100%;margin-top:9px">' +
+    '<div class="hint">Phone ka compass ON karo, ya slider se manually set karo. Arrow map pe ghumta hai — team ko direction batane ke liye.</div>' +
+    '</div>' +
+    '<div class="card"><h2>Region + ping</h2>' +
+    '<div class="hint" style="margin-bottom:8px">Apna region chuno. Ping kam = smooth game. (Google probe se approx ms, FF server nahi.)</div>' +
+    '<div class="pips" id="pips">' + REGIONS.map(function (r) {
+      var p = DB.loc.ping[r[0]];
+      var cls = p === undefined ? '' : (p < 90 ? ' good' : p < 180 ? ' mid' : ' bad');
+      return '<button class="pip' + cls + (DB.loc.region === r[0] ? ' best' : '') + '" data-reg="' + r[0] + '">' +
+        r[1] + ' ' + (p === undefined ? '·' : p + 'ms') + '</button>';
+    }).join('') + '</div>' +
+    '<div class="gap"></div><button class="btn primary" id="pngAll">PING TEST</button>' +
+    '</div>' +
+    '<div class="card tight"><button class="btn ghost" id="back">← WAPAS</button></div>' +
+    '<div class="foot">' + esc(DB.owner) + ' · v' + VER + ' · coordinates approx map units</div>';
+  return h;
+}
+
+function updateLocOut () {
+  var box = document.getElementById('locOut');
+  if (!box) return;
+  var M = curMarks(), me = M.me, html = '';
+  if (!me) {
+    html = '<div class="out"><span class="e">Pehle ME slot chun ke apni jagah tap karo.</span></div>';
+  } else {
+    html += '<div class="out"><b style="color:#38bdf8">ME</b><span class="mono">X: ' + me.x + ' Y: ' + me.y + '</span></div>';
+    var any = false;
+    SLOTS.forEach(function (s) {
+      if (s[0] === 'me') return;
+      var p = M[s[0]]; if (!p) return;
+      any = true;
+      var r = distBrg(me, p);
+      html += '<div class="out"><b style="color:' + s[2] + '">' + s[1] + '</b>' +
+        '<span class="mono">X: ' + p.x + ' Y: ' + p.y + '</span>' +
+        '<span class="d">' + Math.round(r.d) + 'm</span><span class="e">' + cardOf(r.b) + ' ' + Math.round(r.b) + '°</span>' +
+        '<button class="btn sm" data-del="' + s[0] + '">×</button></div>';
+    });
+    if (!any) html += '<div class="out"><span class="e">Ab P1-P4 me se koi slot chun ke enemy/teammate ki jagah tap karo.</span></div>';
+  }
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (b) {
+    b.addEventListener('click', function () {
+      delete curMarks()[b.getAttribute('data-del')]; save(); drawMap(); updateLocOut();
+    });
+  });
+}
+
+function mountLoc () {
+  var cv = document.getElementById('mapcv');
+  if (!cv) return;
+  locInit();
+  PAN = { x: 0, y: 0, drag: false, sx: 0, sy: 0, moved: 0 };
+  cv.addEventListener('pointerdown', function (e) {
+    PAN.drag = true; PAN.moved = 0; PAN.sx = e.clientX; PAN.sy = e.clientY;
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!PAN.drag) return;
+    var dx = e.clientX - PAN.sx, dy = e.clientY - PAN.sy;
+    PAN.moved += Math.abs(dx) + Math.abs(dy);
+    if (DB.loc.zoom > 1) { PAN.x += dx; PAN.y += dy; }
+    PAN.sx = e.clientX; PAN.sy = e.clientY;
+    if (DB.loc.zoom > 1) drawMap();
+  });
+  cv.addEventListener('pointerup', function (e) {
+    if (!PAN.drag) return;
+    PAN.drag = false;
+    if (PAN.moved > 10) { drawMap(); return; }
+    var rect = cv.getBoundingClientRect();
+    var m = MAPS[DB.loc.map];
+    var fit = Math.min(rect.width / m.w, rect.height / m.h) * DB.loc.zoom;
+    var ox = (rect.width - m.w * fit) / 2 + PAN.x, oy = (rect.height - m.h * fit) / 2 + PAN.y;
+    var wx = (e.clientX - rect.left - ox) / fit, wy = (e.clientY - rect.top - oy) / fit;
+    if (wx < 0 || wy < 0 || wx > m.w || wy > m.h) return;
+    curMarks()[DB.loc.slot] = { x: Math.round(wx), y: Math.round(wy) };
+    save(); drawMap(); updateLocOut();
+  });
+  if (DB.loc.compass && COMPASS_H === null) attachCompass();
+  window.addEventListener('resize', drawMap);
+  drawMap(); updateLocOut();
+}
+
+function drawMap () {
+  var cv = document.getElementById('mapcv'); if (!cv) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = cv.clientWidth || 300, H = cv.clientHeight || 320;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  var c = cv.getContext('2d');
+  if (!c) return;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var m = MAPS[DB.loc.map], M = curMarks();
+  var fit = Math.min(W / m.w, H / m.h) * DB.loc.zoom;
+  var ox = (W - m.w * fit) / 2 + PAN.x, oy = (H - m.h * fit) / 2 + PAN.y;
+  function X (v) { return ox + v * fit; }
+  function Y (v) { return oy + v * fit; }
+  c.fillStyle = '#0a0c12'; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(70,120,90,.14)'; c.fillRect(X(0), Y(0), m.w * fit, m.h * fit);
+  c.strokeStyle = 'rgba(120,200,160,.16)'; c.lineWidth = 1;
+  var step = m.w / 24;
+  for (var g = 0; g <= m.w; g += step) {
+    c.beginPath(); c.moveTo(X(g), Y(0)); c.lineTo(X(g), Y(m.h)); c.stroke();
+    c.beginPath(); c.moveTo(X(0), Y(g)); c.lineTo(X(m.w), Y(g)); c.stroke();
+  }
+  c.strokeStyle = 'rgba(140,220,180,.42)'; c.lineWidth = 1.4;
+  var major = m.w / 6;
+  for (g = 0; g <= m.w; g += major) {
+    c.beginPath(); c.moveTo(X(g), Y(0)); c.lineTo(X(g), Y(m.h)); c.stroke();
+    c.beginPath(); c.moveTo(X(0), Y(g)); c.lineTo(X(m.w), Y(g)); c.stroke();
+    c.fillStyle = 'rgba(170,230,200,.5)'; c.font = '9px ui-monospace,monospace';
+    if (g > 0 && g < m.w) { c.fillText(String(Math.round(g)), X(g) + 2, Y(0) + 11); c.fillText(String(Math.round(g)), X(0) + 2, Y(g) - 3); }
+  }
+  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.6; c.strokeRect(X(0), Y(0), m.w * fit, m.h * fit);
+  c.font = '9.5px system-ui,sans-serif';
+  m.lm.forEach(function (l) {
+    c.fillStyle = 'rgba(255,255,255,.62)';
+    c.beginPath(); c.arc(X(l[1]), Y(l[2]), 2.4, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(230,238,245,.7)'; c.fillText(l[0], X(l[1]) + 4, Y(l[2]) + 3);
+  });
+  var me = M.me;
+  if (me && COMPASS_H !== null) {
+    var hd = COMPASS_H * Math.PI / 180;
+    c.strokeStyle = 'rgba(56,189,248,.85)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(X(me.x), Y(me.y));
+    c.lineTo(X(me.x) + Math.sin(hd) * 42, Y(me.y) - Math.cos(hd) * 42); c.stroke();
+  }
+  SLOTS.forEach(function (s) {
+    var p = M[s[0]]; if (!p) return;
+    var px = X(p.x), py = Y(p.y);
+    c.lineWidth = 1.6; c.strokeStyle = s[2]; c.fillStyle = 'rgba(8,10,14,.86)';
+    c.beginPath(); c.arc(px, py, 7, 0, 6.3); c.fill(); c.stroke();
+    if (s[0] === 'me') { c.beginPath(); c.arc(px, py, 11, 0, 6.3); c.stroke(); }
+    c.fillStyle = s[2]; c.font = '700 9.5px ui-monospace,monospace';
+    c.fillText(s[1], px + 10, py + 3.5);
+  });
+}
+
+function upiString (sel) {
+  var k = (SESSION && SESSION.p && SESSION.p.k) ? SESSION.p.k : 'DEMO';
+  return 'upi://pay?pa=' + encodeURIComponent(DB.vpa) + '&pn=' + encodeURIComponent(DB.payee) +
+    '&am=' + (DB.prices[sel] || 0) + '&cu=INR&tn=' + encodeURIComponent('K-' + k);
+}
+function drawQR () {
+  var cv = document.getElementById('uq'); if (!cv) return;
+  var q = qrMatrix(upiString(ST.show || '7d'));
+  var box = cv.parentNode;
+  if (!q) {
+    box.innerHTML = '<div class="hint" style="padding:16px;text-align:center">UPI string lambi hai — niche UPI button se pay karo.</div>';
+    return;
+  }
+  var pad = 4, n = q.size + pad * 2, px = Math.max(2, Math.floor(240 / n)), size = n * px;
+  cv.width = size; cv.height = size;
+  var c = cv.getContext('2d');
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, size, size);
+  c.fillStyle = '#0a0a0a';
+  for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++)
+    if (q.m[y][x]) c.fillRect((x + pad) * px, (y + pad) * px, px, px);
+}
+
+function calloutText () {
+  var M = curMarks(), me = M.me, out = ['[' + MAPS[DB.loc.map].nm + ' · ' + DB.owner.toUpperCase() + ']'];
+  if (!me) return 'ME marker set karo pehle.';
+  out.push('ME  X:' + me.x + ' Y:' + me.y);
+  SLOTS.forEach(function (s) {
+    if (s[0] === 'me') return;
+    var p = M[s[0]]; if (!p) return;
+    var r = distBrg(me, p);
+    out.push(s[1] + ' → X:' + p.x + ' Y:' + p.y + ' | ' + Math.round(r.d) + 'm ' + cardOf(r.b) + ' ' + Math.round(r.b) + '°');
+  });
+  out.push('heading ' + Math.round(DB.loc.heading) + '° · region ' + DB.loc.region);
+  return out.join('\n');
+}
+
+function pingAll () {
+  if (navigator.onLine === false) { toast('Internet off hai — ping nahi hoga.'); return; }
+  toast('Ping test chal raha hai…');
+  REGIONS.forEach(function (r) {
+    var best = null, left = 3;
+    for (var i = 0; i < 3; i++) {
+      (function () {
+        var t0 = performance.now(), im = new Image(), done = false;
+        var to = setTimeout(function () { if (!done) { done = true; fin(null); } }, 3200);
+        function fin () { }
+        im.onload = im.onerror = function () {
+          if (done) return; done = true; clearTimeout(to);
+          var ms = Math.round(performance.now() - t0);
+          if (best === null || ms < best) best = ms;
+          if (--left === 0) { DB.loc.ping[r[0]] = best; save(); render(); mountLoc(); }
+        };
+        im.src = r[2] + '?r=' + Math.random();
+      })();
+    }
+  });
+}
+
+function attachCompass () {
+  function h (e) {
+    var v = null;
+    if (typeof e.webkitCompassHeading === 'number') v = e.webkitCompassHeading;
+    else if (typeof e.alpha === 'number') v = 360 - e.alpha;
+    if (v === null) return;
+    COMPASS_H = (v + 360) % 360;
+    DB.loc.heading = COMPASS_H;
+    var st = document.getElementById('cmState');
+    if (st) { st.textContent = 'COMPASS ' + Math.round(COMPASS_H) + '°'; st.className = 'chip ok'; }
+    var hv = document.getElementById('hdVal');
+    if (hv) hv.textContent = Math.round(COMPASS_H) + '° ' + cardOf(COMPASS_H);
+    var sl = document.getElementById('hd'); if (sl) sl.value = Math.round(COMPASS_H);
+    drawMap();
+  }
+  var started = false;
+  function go () {
+    if (started) return; started = true;
+    window.addEventListener('deviceorientationabsolute', h, true);
+    window.addEventListener('deviceorientation', h, true);
+    setTimeout(function () { if (COMPASS_H === null) toast('Sensor nahi mila — slider se set karo.'); }, 1500);
+  }
+  var DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function') {
+    DOE.requestPermission().then(function (s) { if (s === 'granted') go(); else toast('Compass permission mana kar diya.'); }).catch(function () { go(); });
+  } else go();
+}
+
+
+boot();
+</script>
+</body>
+</html>
